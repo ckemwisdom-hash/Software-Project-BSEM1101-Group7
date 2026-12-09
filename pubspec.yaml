@@ -1,0 +1,21 @@
+name: fcc_revtrack
+description: FCC RevTrack - Revenue Collection and Tracking mobile app for Freetown City Council (PROG 202 Assignment 2).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.3.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
