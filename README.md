@@ -25,9 +25,4 @@ flutter run -d linux
 1. Open your Supabase project -> **SQL Editor** -> **New Query**.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) to create tables (`profiles`, `payers`, `bills`, `payments`), auto-ID triggers (`P001`, `B0001`, `R0001`), overpayment guards, and RLS policies.
 3. Run [`supabase/seed.sql`](supabase/seed.sql) to insert demo staff accounts and sample Freetown City Council records.
-4. In the app's **Login** screen (or **Profile**), tap **Supabase Setup** and enter your **Project URL** and **Anon Key**.
-   (Or pass `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...` when running/building.)
-
-### Demo Staff Accounts
-- **Revenue Manager:** `admin` / `admin123` (`admin@fcc.gov.sl`)
-- **Revenue Collector:** `officer` / `officer123` (`officer@fcc.gov.sl`)
+4. In the app's **
