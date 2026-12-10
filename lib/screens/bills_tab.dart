@@ -29,23 +29,31 @@ class BillsTab extends StatelessWidget {
                 color: Colors.white,
                 child: TabBar(
                   labelColor: AppTheme.primary,
+                  unselectedLabelColor: AppTheme.muted,
+                  labelStyle: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 13),
                   indicatorColor: AppTheme.gold,
+                  indicatorWeight: 3,
                   tabs: [
                     Tab(text: 'All (${all.length})'),
-                    Tab(text: 'Outstanding (${outstanding.length})'),
+                    Tab(text: 'Unpaid (${outstanding.length})'),
                     Tab(text: 'Overdue (${overdue.length})'),
                   ],
                 ),
               ),
+              const Divider(height: 1),
               Expanded(
                 child: TabBarView(
                   children: [
                     _BillList(bills: all, emptyText: 'No bills issued yet.'),
                     _BillList(
-                        bills: outstanding,
-                        emptyText: 'All bills are fully paid.'),
+                      bills: outstanding,
+                      emptyText: 'All bills are fully paid.',
+                    ),
                     _BillList(
-                        bills: overdue, emptyText: 'No overdue bills.'),
+                      bills: overdue,
+                      emptyText: 'No overdue bills.',
+                    ),
                   ],
                 ),
               ),
@@ -65,17 +73,33 @@ class _BillList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (bills.isEmpty) {
-      return EmptyState(icon: Icons.task_alt, message: emptyText);
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-      itemCount: bills.length,
-      itemBuilder: (context, i) => BillTile(
-        bill: bills[i],
-        onTap: () => Navigator.pushNamed(context, AppRoutes.billDetail,
-            arguments: bills[i]),
-      ),
+    final service = RevenueService.instance;
+    return RefreshIndicator(
+      onRefresh: service.refreshData,
+      child: bills.isEmpty
+          ? ListView(
+              children: [
+                SizedBox(
+                  height: 320,
+                  child: EmptyState(
+                    icon: Icons.task_alt_rounded,
+                    message: emptyText,
+                  ),
+                ),
+              ],
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 90),
+              itemCount: bills.length,
+              itemBuilder: (context, i) => BillTile(
+                bill: bills[i],
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.billDetail,
+                  arguments: bills[i],
+                ),
+              ),
+            ),
     );
   }
 }

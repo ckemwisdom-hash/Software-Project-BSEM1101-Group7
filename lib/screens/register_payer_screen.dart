@@ -20,26 +20,41 @@ class _RegisterPayerScreenState extends State<RegisterPayerScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _ward = TextEditingController();
+  final _business = TextEditingController();
+  final _address = TextEditingController();
+  bool _saving = false;
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _ward.dispose();
+    _business.dispose();
+    _address.dispose();
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final payer = RevenueService.instance.addPayer(
-      _name.text.trim(),
-      _phone.text.trim(),
-      int.parse(_ward.text.trim()),
-    );
-    showMessage(context, 'Registered ${payer.id} - ${payer.name}');
-    // Replace this form with the new payer's page so a bill can follow.
-    Navigator.pushReplacementNamed(context, AppRoutes.payerDetail,
-        arguments: payer);
+    setState(() => _saving = true);
+    try {
+      final payer = await RevenueService.instance.addPayer(
+        _name.text.trim(),
+        _phone.text.trim(),
+        int.parse(_ward.text.trim()),
+        businessName: _business.text.trim(),
+        address: _address.text.trim(),
+      );
+      if (!mounted) return;
+      showMessage(context, 'Registered ${payer.id} - ${payer.name}');
+      Navigator.pushReplacementNamed(context, AppRoutes.payerDetail,
+          arguments: payer);
+    } catch (e) {
+      if (!mounted) return;
+      showMessage(context, 'Could not register payer: $e', error: true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -48,62 +63,85 @@ class _RegisterPayerScreenState extends State<RegisterPayerScreen> {
       appBar: AppBar(title: const Text('Register a payer')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              AppTextField(
-                controller: _name,
-                label: 'Full name',
-                icon: Icons.person_outline,
-                textInputAction: TextInputAction.next,
-                validator: (v) {
-                  final value = v?.trim() ?? '';
-                  if (value.isEmpty) return 'Enter the full name';
-                  if (value.length < 3) return 'Name is too short';
-                  return null;
-                },
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  AppTextField(
+                    controller: _name,
+                    label: 'Full name',
+                    hint: 'Kem Conteh',
+                    icon: Icons.person_outline,
+                    textInputAction: TextInputAction.next,
+                    validator: (v) {
+                      final value = v?.trim() ?? '';
+                      if (value.isEmpty) return 'Enter the full name';
+                      if (value.length < 3) return 'Name is too short';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    controller: _phone,
+                    label: 'Phone number',
+                    hint: '076-555-0101',
+                    icon: Icons.phone_outlined,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    validator: (v) {
+                      final value = v?.trim() ?? '';
+                      if (value.isEmpty) return 'Enter the phone number';
+                      if (!RegExp(r'^[0-9+\- ]{8,15}$').hasMatch(value)) {
+                        return 'Use 8 to 15 digits (for example 076-555-0101)';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _ward,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(
+                      labelText: 'Ward number',
+                      hintText: '5',
+                      prefixIcon: Icon(Icons.location_on_outlined),
+                    ),
+                    validator: (v) {
+                      final n = int.tryParse(v?.trim() ?? '');
+                      if (n == null) return 'Enter the ward number';
+                      if (n < 1) return 'Ward number must be at least 1';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    controller: _business,
+                    label: 'Business / Stall name (optional)',
+                    hint: 'Victoria Park Stall 14',
+                    icon: Icons.storefront_outlined,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    controller: _address,
+                    label: 'Street / Market location (optional)',
+                    hint: '18 Siaka Stevens Street',
+                    icon: Icons.map_outlined,
+                  ),
+                  const SizedBox(height: 22),
+                  AppButton(
+                    label: _saving ? 'Saving payer...' : 'Save payer',
+                    icon: Icons.check_rounded,
+                    onPressed: _saving ? null : _save,
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              AppTextField(
-                controller: _phone,
-                label: 'Phone number',
-                hint: '076-555-0101',
-                icon: Icons.phone_outlined,
-                keyboardType: TextInputType.phone,
-                textInputAction: TextInputAction.next,
-                validator: (v) {
-                  final value = v?.trim() ?? '';
-                  if (value.isEmpty) return 'Enter the phone number';
-                  if (!RegExp(r'^[0-9+\- ]{8,15}$').hasMatch(value)) {
-                    return 'Use 8 to 15 digits (for example 076-555-0101)';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _ward,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Ward number',
-                  prefixIcon: Icon(Icons.location_on_outlined),
-                ),
-                validator: (v) {
-                  final n = int.tryParse(v?.trim() ?? '');
-                  if (n == null) return 'Enter the ward number';
-                  if (n < 1) return 'Ward number must be at least 1';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                label: 'Save payer',
-                icon: Icons.check,
-                onPressed: _save,
-              ),
-            ],
+            ),
           ),
         ),
       ),

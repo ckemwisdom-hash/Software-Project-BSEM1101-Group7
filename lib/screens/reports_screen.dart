@@ -9,7 +9,7 @@ import '../widgets/payment_tile.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_card.dart';
 
-/// Screen 13: revenue report (Revenue Manager only).
+/// Screen 13: revenue analytics report (Revenue Manager only).
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({super.key});
 
@@ -27,8 +27,26 @@ class ReportsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('Report date: ${fmtDate(DateTime.now())}',
-                  style: TextStyle(color: Colors.grey.shade700)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Report date: ${fmtDate(DateTime.now())}',
+                    style: const TextStyle(
+                      color: AppTheme.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    service.isSupabaseMode ? 'Supabase Live' : 'Demo Data',
+                    style: const TextStyle(
+                      color: AppTheme.primary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
               GridView.count(
                 crossAxisCount: 2,
@@ -36,7 +54,7 @@ class ReportsScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.45,
+                childAspectRatio: 1.38,
                 children: [
                   StatCard(
                     icon: Icons.request_quote_outlined,
@@ -51,13 +69,13 @@ class ReportsScreen extends StatelessWidget {
                     color: AppTheme.success,
                   ),
                   StatCard(
-                    icon: Icons.hourglass_bottom,
+                    icon: Icons.hourglass_bottom_rounded,
                     label: 'Outstanding',
                     value: money(service.totalOutstanding),
                     color: AppTheme.danger,
                   ),
                   StatCard(
-                    icon: Icons.percent,
+                    icon: Icons.percent_rounded,
                     label: 'Collection rate',
                     value: '${service.collectionRate.toStringAsFixed(1)}%',
                   ),
@@ -69,13 +87,7 @@ class ReportsScreen extends StatelessWidget {
                 final collected = service.collectedFor(type);
                 final rate = billed == 0 ? 0.0 : collected / billed;
                 return Card(
-                  elevation: 0,
-                  color: Colors.white,
                   margin: const EdgeInsets.only(bottom: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: Colors.grey.shade300),
-                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
@@ -83,33 +95,63 @@ class ReportsScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(type.icon, color: AppTheme.primary),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(type.label,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16)),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: type.accentColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(type.icon,
+                                  color: type.accentColor, size: 20),
                             ),
-                            Text('${(rate * 100).toStringAsFixed(1)}%',
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                type.label,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800)),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15.5,
+                                  color: AppTheme.ink,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${(rate * 100).toStringAsFixed(1)}%',
+                              style: AppTheme.tabular.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: type.accentColor,
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(6),
                           child: LinearProgressIndicator(
                             value: rate.clamp(0.0, 1.0).toDouble(),
                             minHeight: 8,
-                            color: AppTheme.success,
-                            backgroundColor: Colors.grey.shade200,
+                            color: type.accentColor,
+                            backgroundColor: const Color(0xFFEAEFEF),
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          'Billed ${money(billed)}   Collected ${money(collected)}',
-                          style: TextStyle(color: Colors.grey.shade700),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Billed: ${money(billed)}',
+                              style: const TextStyle(
+                                  color: AppTheme.muted, fontSize: 12.5),
+                            ),
+                            Text(
+                              'Collected: ${money(collected)}',
+                              style: const TextStyle(
+                                color: AppTheme.success,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -118,14 +160,19 @@ class ReportsScreen extends StatelessWidget {
               }),
               SectionHeader(
                 'Collections today',
-                trailing: Text(money(todayTotal),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.success)),
+                trailing: Text(
+                  money(todayTotal),
+                  style: AppTheme.tabular.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.success,
+                  ),
+                ),
               ),
               if (today.isEmpty)
-                Text('No payments recorded today.',
-                    style: TextStyle(color: Colors.grey.shade700))
+                const Text(
+                  'No payments recorded today.',
+                  style: TextStyle(color: AppTheme.muted),
+                )
               else
                 ...today.map((p) => PaymentTile(
                       payment: p,

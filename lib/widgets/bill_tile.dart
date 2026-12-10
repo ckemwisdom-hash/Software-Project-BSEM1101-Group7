@@ -14,59 +14,99 @@ class BillTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = bill.type.accentColor;
+    final statusColor = billStatusColor(bill);
+
     return Card(
-      elevation: 0,
-      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade300),
-      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
+          padding: const EdgeInsets.all(14),
+          child: Column(
             children: [
-              CircleAvatar(
-                backgroundColor: AppTheme.primary.withValues(alpha: 0.1),
-                child: Icon(bill.type.icon, color: AppTheme.primary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bill.payer.name,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 15),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${bill.id}  ${bill.type.label}',
-                      style: TextStyle(color: Colors.grey.shade700),
-                    ),
-                    Text(
-                      'Due ${fmtDate(bill.dueDate)}',
-                      style: TextStyle(
-                          color: Colors.grey.shade600, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Row(
                 children: [
-                  Text(
-                    money(bill.balance),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(bill.type.icon, color: accent, size: 22),
                   ),
-                  const SizedBox(height: 6),
-                  StatusChip(bill),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          bill.payer.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                            color: AppTheme.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${bill.id} • ${bill.type.label}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppTheme.muted,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        Text(
+                          'Due ${fmtDate(bill.dueDate)}',
+                          style: TextStyle(
+                            color: bill.isOverdue
+                                ? AppTheme.danger
+                                : AppTheme.muted,
+                            fontSize: 11.5,
+                            fontWeight: bill.isOverdue
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        money(bill.balance),
+                        style: AppTheme.tabular.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          color: AppTheme.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      StatusChip(bill),
+                    ],
+                  ),
                 ],
               ),
+              if (bill.amountPaid > 0 && !bill.isPaid) ...[
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: bill.progress,
+                    minHeight: 5,
+                    color: statusColor,
+                    backgroundColor: const Color(0xFFEAEFEF),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

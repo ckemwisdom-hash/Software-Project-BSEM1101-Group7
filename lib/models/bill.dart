@@ -21,6 +21,24 @@ class Bill {
     required this.dueDate,
   });
 
+  factory Bill.fromMap(Map<String, dynamic> map, Payer payer) => Bill(
+        id: map['id'] as String,
+        payer: payer,
+        type: RevenueTypeX.fromDb(map['revenue_type'] as String),
+        description: map['description'] as String,
+        amountDue: (map['amount_due'] as num).toDouble(),
+        dueDate: DateTime.parse(map['due_date'] as String),
+      );
+
+  Map<String, dynamic> toInsertMap({String? issuedBy}) => {
+        'payer_id': payer.id,
+        'revenue_type': type.dbValue,
+        'description': description,
+        'amount_due': amountDue,
+        'due_date': fmtDate(dueDate),
+        if (issuedBy != null) 'issued_by': issuedBy,
+      };
+
   double get amountPaid => payments.fold(0.0, (sum, p) => sum + p.amount);
 
   double get balance =>

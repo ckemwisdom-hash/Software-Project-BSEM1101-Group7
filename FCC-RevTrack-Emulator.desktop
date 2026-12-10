@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=FCC RevTrack Mobile Emulator
+Comment=Run the Freetown City Council RevTrack mobile app in an interactive phone emulator
+Exec=/home/osmandb/Documents/KEMOH_SOFT_ENG/Software-Project-BSEM1101-Group7/launch_mobile_emulator.sh
+Icon=/home/osmandb/Documents/KEMOH_SOFT_ENG/Software-Project-BSEM1101-Group7/assets/images/logo.png
+Terminal=false
+Categories=Development;Utility;

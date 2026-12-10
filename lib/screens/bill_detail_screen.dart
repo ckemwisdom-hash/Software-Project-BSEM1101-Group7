@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/revenue_type.dart';
-
 import '../models/bill.dart';
+import '../models/revenue_type.dart';
 import '../routes/app_routes.dart';
 import '../services/revenue_service.dart';
 import '../theme/app_theme.dart';
@@ -14,7 +13,6 @@ import '../widgets/section_header.dart';
 import '../widgets/status_chip.dart';
 
 /// Screen 9: one bill, its progress and the payments made against it.
-/// Receives the [Bill] through route arguments.
 class BillDetailScreen extends StatelessWidget {
   final Bill bill;
 
@@ -31,27 +29,41 @@ class BillDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Card(
-                elevation: 0,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.grey.shade300),
-                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(bill.type.label,
-                              style: const TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w800)),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: bill.type.accentColor
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(bill.type.icon,
+                                    color: bill.type.accentColor, size: 20),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                bill.type.label,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.ink,
+                                ),
+                              ),
+                            ],
+                          ),
                           StatusChip(bill),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       InfoRow('Payer', '${bill.payer.name} (${bill.payer.id})'),
                       InfoRow('Description', bill.description),
                       InfoRow('Due date', fmtDate(bill.dueDate)),
@@ -59,21 +71,21 @@ class BillDetailScreen extends StatelessWidget {
                       InfoRow('Amount due', money(bill.amountDue)),
                       InfoRow('Paid so far', money(bill.amountPaid)),
                       InfoRow('Balance', money(bill.balance), bold: true),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(8),
                         child: LinearProgressIndicator(
                           value: bill.progress,
                           minHeight: 10,
                           color: billStatusColor(bill),
-                          backgroundColor: Colors.grey.shade200,
+                          backgroundColor: const Color(0xFFEAEFEF),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               if (!bill.isPaid)
                 AppButton(
                   label: 'Record a payment',
@@ -83,26 +95,41 @@ class BillDetailScreen extends StatelessWidget {
                       arguments: bill),
                 )
               else
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.check_circle, color: AppTheme.success),
-                    SizedBox(width: 8),
-                    Text('This bill is fully paid.',
-                        style: TextStyle(color: AppTheme.success)),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.success.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.check_circle, color: AppTheme.success),
+                      SizedBox(width: 8),
+                      Text(
+                        'This bill is fully paid.',
+                        style: TextStyle(
+                          color: AppTheme.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               SectionHeader('Payments (${bill.payments.length})'),
               if (bill.payments.isEmpty)
-                Text('No payments yet.',
-                    style: TextStyle(color: Colors.grey.shade700))
+                const Text(
+                  'No payments recorded against this bill yet.',
+                  style: TextStyle(color: AppTheme.muted),
+                )
               else
-                ...bill.payments.map((p) => PaymentTile(
-                      payment: p,
-                      onTap: () => Navigator.pushNamed(
-                          context, AppRoutes.receipt,
-                          arguments: p),
-                    )),
+                ...bill.payments.map(
+                  (p) => PaymentTile(
+                    payment: p,
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.receipt,
+                        arguments: p),
+                  ),
+                ),
             ],
           );
         },

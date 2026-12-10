@@ -1,58 +1,33 @@
-# FCC RevTrack (Flutter)
+# FCC RevTrack (Flutter + Supabase)
 
-Revenue collection and tracking app for Freetown City Council.
-PROG 202 Software Engineering - Assignment 2: Design and Development of the Flutter Mobile Application.
-Built from the Assignment 1 Dart console prototype (same entities, rules and demo data).
+Revenue collection and tracking mobile app for **Freetown City Council**.
+Built with Flutter Material 3, an interactive **Mobile Device Emulator** for desktop/laptop preview, and **Supabase** (PostgreSQL + Auth + Row Level Security).
 
-## Run
+## Quick Start on Your Laptop (Mobile Emulator)
+
+Run the compiled native Mobile Emulator app:
 
 ```bash
-cd fcc_revtrack
-flutter create .      # generates android/ ios/ etc. without touching lib/ or pubspec.yaml
-flutter pub get
-flutter run
+cd /home/osmandb/Documents/KEMOH_SOFT_ENG/Software-Project-BSEM1101-Group7
+./launch_mobile_emulator.sh
 ```
 
-Demo accounts: `admin / admin123` (Revenue Manager) and `officer / officer123` (Revenue Collector).
+Or run in hot-reload dev mode:
 
-## Screens (14)
-
-| # | Screen | File |
-|---|--------|------|
-| 1 | Splash | screens/splash_screen.dart |
-| 2 | Login | screens/login_screen.dart |
-| 3 | Dashboard (tab) | screens/dashboard_tab.dart |
-| 4 | Payers list with search (tab) | screens/payers_tab.dart |
-| 5 | Bills: All / Outstanding / Overdue (tab) | screens/bills_tab.dart |
-| 6 | Payment history (tab) | screens/payments_tab.dart |
-| 7 | Payer detail | screens/payer_detail_screen.dart |
-| 8 | Register payer | screens/register_payer_screen.dart |
-| 9 | Bill detail | screens/bill_detail_screen.dart |
-| 10 | Issue bill (manager) | screens/issue_bill_screen.dart |
-| 11 | Record payment | screens/record_payment_screen.dart |
-| 12 | Receipt | screens/receipt_screen.dart |
-| 13 | Revenue report (manager) | screens/reports_screen.dart |
-| 14 | Profile | screens/profile_screen.dart |
-
-## Structure
-
-```
-lib/
-  main.dart            app entry, theme, named routes
-  models/              User, Payer, Bill, Payment, RevenueType
-  services/            RevenueService (business logic from Assignment 1)
-  routes/              AppRoutes (named routes, arguments, role guard)
-  screens/             one file per screen
-  widgets/             reusable widgets (AppButton, AppTextField, StatCard, BillTile ...)
-  utils/               formatters and dialogs
-  theme/               AppTheme
+```bash
+flutter run -d linux
 ```
 
-## Brief checklist
+> **Note:** When launched on Linux/Windows/macOS desktop, FCC RevTrack automatically wraps itself in an interactive **Mobile Emulator Frame** (switch between Pixel 9, Galaxy S24, iPhone 16, and Compact presets). On an actual Android/iOS phone (`flutter run` via USB), it opens natively full-screen.
 
-- Widgets: Scaffold, AppBar, Text, Image, Icon, buttons, Container, Row, Column, Card, ListView, GridView
-- Forms: TextField, TextFormField, DropdownButtonFormField, TextEditingController, Form validation
-- Navigation: Navigator, named routes, navigation stack, arguments, NavigationBar, Drawer, TabBar
-- Architecture: reusable widgets, folders by responsibility, separation of UI and logic, clean naming
+## Supabase Backend Setup
 
-Data is stored in memory in this assignment. Supabase replaces it in the final project.
+1. Open your Supabase project -> **SQL Editor** -> **New Query**.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) to create tables (`profiles`, `payers`, `bills`, `payments`), auto-ID triggers (`P001`, `B0001`, `R0001`), overpayment guards, and RLS policies.
+3. Run [`supabase/seed.sql`](supabase/seed.sql) to insert demo staff accounts and sample Freetown City Council records.
+4. In the app's **Login** screen (or **Profile**), tap **Supabase Setup** and enter your **Project URL** and **Anon Key**.
+   (Or pass `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...` when running/building.)
+
+### Demo Staff Accounts
+- **Revenue Manager:** `admin` / `admin123` (`admin@fcc.gov.sl`)
+- **Revenue Collector:** `officer` / `officer123` (`officer@fcc.gov.sl`)

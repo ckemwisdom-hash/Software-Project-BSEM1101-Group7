@@ -1,29 +1,57 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fcc_revtrack/main.dart';
+import 'package:fcc_revtrack/services/revenue_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('FCC RevTrack splash, demo login, and navigation flow',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    await RevenueService.instance.initialize(forceDemo: true);
+
     await tester.pumpWidget(const RevTrackApp());
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('FCC RevTrack'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Quick Staff Demo Accounts'), findsOneWidget);
+
+    // Fill demo manager account and sign in
+    final managerTile = find.text('Revenue Manager');
+    await tester.ensureVisible(managerTile);
+    await tester.tap(managerTile);
+    await tester.pumpAndSettle();
+
+    final signInBtn = find.widgetWithIcon(FilledButton, Icons.login_rounded);
+    await tester.ensureVisible(signInBtn);
+    await tester.tap(signInBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Registered payers'), findsOneWidget);
+
+    // Switch to Payers tab
+    await tester.tap(find.text('Payers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kem Conteh'), findsOneWidget);
+
+    // Switch to Bills tab
+    await tester.tap(find.text('Bills'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('All ('), findsOneWidget);
+
+    // Switch to Payments tab
+    await tester.tap(find.text('Payments'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('official receipt'), findsOneWidget);
   });
 }

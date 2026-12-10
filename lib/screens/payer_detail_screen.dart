@@ -12,7 +12,6 @@ import '../widgets/info_row.dart';
 import '../widgets/section_header.dart';
 
 /// Screen 7: details of one payer and all of their bills.
-/// Receives the [Payer] through route arguments.
 class PayerDetailScreen extends StatelessWidget {
   final Payer payer;
 
@@ -32,27 +31,46 @@ class PayerDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Card(
-                elevation: 0,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.grey.shade300),
-                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     children: [
                       CircleAvatar(
-                        radius: 32,
+                        radius: 34,
                         backgroundColor: AppTheme.primary,
                         foregroundColor: Colors.white,
-                        child: Text(payer.initial,
-                            style: const TextStyle(fontSize: 26)),
+                        child: Text(
+                          payer.initial,
+                          style: const TextStyle(
+                              fontSize: 26, fontWeight: FontWeight.w800),
+                        ),
                       ),
+                      const SizedBox(height: 10),
+                      Text(
+                        payer.name,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.ink,
+                        ),
+                      ),
+                      if (payer.businessName != null &&
+                          payer.businessName!.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          payer.businessName!,
+                          style: const TextStyle(
+                            color: AppTheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       InfoRow('Payer ID', payer.id),
                       InfoRow('Phone', payer.phone),
-                      InfoRow('Ward', '${payer.ward}'),
+                      InfoRow('Ward', 'Ward ${payer.ward}'),
+                      if (payer.address != null && payer.address!.isNotEmpty)
+                        InfoRow('Location', payer.address!),
                       const Divider(),
                       InfoRow('Balance owed', money(balance), bold: true),
                     ],
@@ -75,8 +93,9 @@ class PayerDetailScreen extends StatelessWidget {
                 const SizedBox(
                   height: 160,
                   child: EmptyState(
-                      icon: Icons.description_outlined,
-                      message: 'This payer has no bills yet.'),
+                    icon: Icons.description_outlined,
+                    message: 'This payer has no bills yet.',
+                  ),
                 )
               else
                 ...bills.map((b) => BillTile(

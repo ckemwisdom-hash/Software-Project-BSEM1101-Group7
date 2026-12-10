@@ -4,6 +4,7 @@ import '../routes/app_routes.dart';
 import '../services/revenue_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/dialogs.dart';
+import 'supabase_setup_sheet.dart';
 
 /// Navigation drawer shown on the home shell.
 class AppDrawer extends StatelessWidget {
@@ -27,79 +28,155 @@ class AppDrawer extends StatelessWidget {
     }
 
     return Drawer(
+      backgroundColor: Colors.white,
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
           Container(
-            color: AppTheme.primary,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppTheme.primaryDark, AppTheme.primary],
+              ),
+            ),
             padding: EdgeInsets.fromLTRB(
-                16, MediaQuery.of(context).padding.top + 16, 16, 16),
-            child: Row(
+                18, MediaQuery.of(context).padding.top + 18, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset('assets/images/logo.png', width: 56, height: 56),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user?.fullName ?? '',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      Text(
-                        user?.roleLabel ?? '',
-                        style: const TextStyle(color: Colors.white70),
+                      child: Image.asset('assets/images/logo.png',
+                          width: 44, height: 44),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.fullName ?? 'Staff Member',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppTheme.gold,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              user?.roleLabel ?? '',
+                              style: const TextStyle(
+                                color: AppTheme.ink,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(
+                      service.isSupabaseMode
+                          ? Icons.cloud_done_rounded
+                          : Icons.offline_bolt_rounded,
+                      color: AppTheme.gold,
+                      size: 14,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      service.isSupabaseMode
+                          ? 'Supabase Cloud Connected'
+                          : 'Local Demo Mode',
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
           ListTile(
-              leading: const Icon(Icons.dashboard_outlined),
-              title: const Text('Dashboard'),
-              onTap: () => goTab(0)),
+            leading: const Icon(Icons.dashboard_outlined),
+            title: const Text('Dashboard'),
+            onTap: () => goTab(0),
+          ),
           ListTile(
-              leading: const Icon(Icons.people_outline),
-              title: const Text('Payers'),
-              onTap: () => goTab(1)),
+            leading: const Icon(Icons.people_outline),
+            title: const Text('Payers'),
+            onTap: () => goTab(1),
+          ),
           ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: const Text('Bills'),
-              onTap: () => goTab(2)),
+            leading: const Icon(Icons.description_outlined),
+            title: const Text('Bills'),
+            onTap: () => goTab(2),
+          ),
           ListTile(
-              leading: const Icon(Icons.receipt_long_outlined),
-              title: const Text('Payments'),
-              onTap: () => goTab(3)),
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('Payments'),
+            onTap: () => goTab(3),
+          ),
           const Divider(),
           ListTile(
-              leading: const Icon(Icons.person_add_alt),
-              title: const Text('Register a payer'),
-              onTap: () => open(AppRoutes.registerPayer)),
+            leading: const Icon(Icons.person_add_alt),
+            title: const Text('Register a payer'),
+            onTap: () => open(AppRoutes.registerPayer),
+          ),
           ListTile(
-              leading: const Icon(Icons.payments_outlined),
-              title: const Text('Record a payment'),
-              onTap: () => open(AppRoutes.recordPayment)),
+            leading: const Icon(Icons.payments_outlined),
+            title: const Text('Record a payment'),
+            onTap: () => open(AppRoutes.recordPayment),
+          ),
           if (service.isAdmin) ...[
             ListTile(
-                leading: const Icon(Icons.note_add_outlined),
-                title: const Text('Issue a bill'),
-                onTap: () => open(AppRoutes.issueBill)),
+              leading: const Icon(Icons.note_add_outlined),
+              title: const Text('Issue a bill'),
+              onTap: () => open(AppRoutes.issueBill),
+            ),
             ListTile(
-                leading: const Icon(Icons.bar_chart),
-                title: const Text('Revenue report'),
-                onTap: () => open(AppRoutes.reports)),
+              leading: const Icon(Icons.bar_chart_rounded),
+              title: const Text('Revenue report'),
+              onTap: () => open(AppRoutes.reports),
+            ),
           ],
           const Divider(),
           ListTile(
-              leading: const Icon(Icons.account_circle_outlined),
-              title: const Text('My profile'),
-              onTap: () => open(AppRoutes.profile)),
+            leading: const Icon(Icons.cloud_sync_outlined),
+            title: const Text('Supabase Settings'),
+            subtitle: Text(
+              service.isSupabaseMode ? 'Connected' : 'Demo mode',
+              style: const TextStyle(fontSize: 12),
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              showSupabaseSetupSheet(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_circle_outlined),
+            title: const Text('My profile'),
+            onTap: () => open(AppRoutes.profile),
+          ),
           ListTile(
             leading: const Icon(Icons.logout, color: AppTheme.danger),
             title: const Text('Log out',

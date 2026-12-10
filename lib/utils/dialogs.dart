@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../routes/app_routes.dart';
 import '../services/revenue_service.dart';
+import '../theme/app_theme.dart';
 
 /// Shows a Yes/No dialog and returns true when the user confirms.
 Future<bool> confirmDialog(
@@ -13,7 +14,8 @@ Future<bool> confirmDialog(
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(title),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       content: Text(message),
       actions: [
         TextButton(
@@ -39,15 +41,28 @@ Future<void> logoutWithConfirm(BuildContext context) async {
     confirmLabel: 'Log out',
   );
   if (!ok || !context.mounted) return;
-  RevenueService.instance.logout();
+  await RevenueService.instance.logout();
+  if (!context.mounted) return;
   Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (r) => false);
 }
 
 void showMessage(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? const Color(0xFFB3261E) : null,
-    ));
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              error ? Icons.error_outline : Icons.check_circle_outline,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: error ? AppTheme.danger : AppTheme.primaryDark,
+      ),
+    );
 }
